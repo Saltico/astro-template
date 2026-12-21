@@ -1,0 +1,38 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "astro-template",
+  "homepage": "https://github.com/Saltico/astro-template",
+  "items": [
+    {
+      "name": "booking",
+      "type": "registry:block",
+      "title": "Agenda online",
+      "description": "Sección de reserva de horas. Modo live con booking-service (Google Calendar) o modo preview sin servidor para demos. Variantes split y stacked.",
+      "categories": ["module", "booking"],
+      "files": [
+        {
+          "path": "modules/booking/BookingSection.astro",
+          "type": "registry:component",
+          "target": "src/components/booking/BookingSection.astro"
+        },
+        {
+          "path": "modules/booking/booking-widget.js",
+          "type": "registry:file",
+          "target": "src/components/booking/booking-widget.js"
+        }
+      ],
+      "envVars": {
+        "PUBLIC_BOOKING_API_URL": "",
+        "PUBLIC_BOOKING_TENANT": ""
+      },
+      "meta": {
+        "modes": ["preview", "live"],
+        "liveRequiresEnv": ["PUBLIC_BOOKING_API_URL", "PUBLIC_BOOKING_TENANT"],
+        "variants": ["split", "stacked"],
+        "rubros": ["barberia", "peluqueria", "veterinaria", "clinica", "estetica", "spa"],
+        "usage": "import BookingSection from '@/components/booking/BookingSection.astro';\n<BookingSection services={[{ name: 'Corte', durationMinutes: 45 }]} hours={{ mon: [['10:00','19:00']] }} altHref=\"https://wa.me/569…\" />",
+        "notes": "En demos de prospección usa mode=\"preview\" y pasa los servicios del spec (sin precios inventados) y el horario real si existe. En producción define las variables de entorno y crea el tenant en booking-service."
+      }
+    }
+  ]
+}

@@ -1,0 +1,354 @@
+---
+// src/pages/catalogo.astro
+// Catálogo de componentes y módulos de la plantilla, para revisarlos y corregirlos.
+// Solo existe en el repo de la plantilla: clone-template.mjs (harness) lo elimina de los
+// proyectos cliente junto con modules/ y registry.json. noindex y fuera del sitemap.
+
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Container from '@/components/ui/Container.astro';
+import SectionLayout from '@/components/ui/SectionLayout.astro';
+import PageHero from '@/components/ui/PageHero.astro';
+import HeroSection from '@/components/ui/HeroSection.astro';
+import Button from '@/components/ui/Button.astro';
+import Input from '@/components/ui/Input.astro';
+import Textarea from '@/components/ui/Textarea.astro';
+import Icon from '@/components/ui/Icon.astro';
+import ThemeToggle from '@/components/ui/ThemeToggle.astro';
+import { iconMap, type IconName } from '@/lib/icons';
+import registry from '../../registry.json';
+import BookingSection from '../../modules/booking/BookingSection.astro';
+
+const colors = [
+  'brand', 'brand-600', 'brand-700', 'brand-050', 'on-brand',
+  'ink', 'ink-700', 'ink-500',
+  'surface', 'surface-alt', 'line',
+  'graphite', 'graphite-2', 'on-dark', 'on-dark-muted',
+  'danger', 'warning', 'success',
+];
+const typeScale = ['h1', 'h2', 'h3', 'h4', 'lead', 'body', 'small'];
+const radii = ['sm', 'md', 'lg', 'card', 'pill'];
+const shadows = ['sm', 'md', 'lg'];
+const variants = ['primary', 'secondary', 'outline', 'ghost'] as const;
+const sizes = ['sm', 'md', 'lg'] as const;
+const icons = Object.keys(iconMap) as IconName[];
+
+const sampleServices = [
+  { name: 'Corte clásico', durationMinutes: 45 },
+  { name: 'Afeitado con navaja', durationMinutes: 30 },
+  { name: 'Perfilado de barba', durationMinutes: 30 },
+  { name: 'Corte + barba', durationMinutes: 75 },
+];
+const sampleHours = {
+  mon: [['11:00', '20:00']], tue: [['11:00', '20:00']], wed: [['11:00', '20:00']],
+  thu: [['11:00', '20:00']], fri: [['11:00', '21:00']], sat: [['10:00', '18:00']], sun: [],
+} as Record<string, [string, string][]>;
+
+const toc = [
+  ['tokens', 'Tokens'],
+  ['botones', 'Botones'],
+  ['formularios', 'Formularios'],
+  ['iconos', 'Íconos'],
+  ['secciones', 'Secciones'],
+  ['modulos', 'Módulos'],
+];
+---
+
+<BaseLayout title="Catálogo de componentes" description="Componentes y módulos disponibles en la plantilla." noindex>
+  <PageHero title="Catálogo de componentes" description="Todo lo que trae la plantilla, con sus variantes. Solo existe en el repo de la plantilla." />
+
+  <SectionLayout spacing="sm">
+    <Container>
+      <nav class="cat-toc" aria-label="Secciones del catálogo">
+        {toc.map(([id, label]) => <a href={`#${id}`}>{label}</a>)}
+        <span class="cat-toc__theme"><ThemeToggle /></span>
+      </nav>
+    </Container>
+  </SectionLayout>
+
+  <!-- Tokens -->
+  <SectionLayout spacing="md">
+    <Container>
+      <h2 id="tokens" class="cat-h">Tokens <code>src/styles/tokens.css</code></h2>
+      <h3 class="cat-sub">Colores</h3>
+      <ul class="cat-swatches">
+        {colors.map((c) => (
+          <li>
+            <span class="cat-swatch" style={`background: var(--color-${c})`} />
+            <code>--color-{c}</code>
+          </li>
+        ))}
+      </ul>
+      <h3 class="cat-sub">Tipografía</h3>
+      <div class="cat-type">
+        {typeScale.map((t) => (
+          <p style={`font-size: var(--text-${t}); font-family: ${t.startsWith('h') ? 'var(--font-heading)' : 'var(--font-body)'}`}>
+            <code>--text-{t}</code> Corte clásico en Ñuñoa
+          </p>
+        ))}
+      </div>
+      <h3 class="cat-sub">Radios y sombras</h3>
+      <div class="cat-boxes">
+        {radii.map((r) => <div class="cat-box" style={`border-radius: var(--radius-${r})`}><code>radius-{r}</code></div>)}
+        {shadows.map((s) => <div class="cat-box" style={`box-shadow: var(--shadow-${s})`}><code>shadow-{s}</code></div>)}
+      </div>
+    </Container>
+  </SectionLayout>
+
+  <!-- Botones -->
+  <SectionLayout background="alt" spacing="md">
+    <Container>
+      <h2 id="botones" class="cat-h">Botones <code>ui/Button.astro</code></h2>
+      <div class="cat-grid">
+        {variants.map((v) => (
+          <div class="cat-row">
+            <code>variant="{v}"</code>
+            {sizes.map((s) => <Button variant={v} size={s}>Reserva tu hora</Button>)}
+            <Button variant={v} href="#botones">Como enlace</Button>
+          </div>
+        ))}
+      </div>
+    </Container>
+  </SectionLayout>
+
+  <!-- Formularios -->
+  <SectionLayout spacing="md">
+    <Container size="md">
+      <h2 id="formularios" class="cat-h">Formularios <code>ui/Input.astro · ui/Textarea.astro</code></h2>
+      <div class="cat-form">
+        <Input name="cat-nombre" label="Nombre" placeholder="Tu nombre" required />
+        <Input name="cat-email" type="email" label="Email" error="Revisa el formato del correo." />
+        <Input name="cat-tel" type="tel" label="Teléfono (deshabilitado)" disabled />
+        <Textarea name="cat-msg" label="Mensaje" rows={3} maxlength={300} />
+      </div>
+    </Container>
+  </SectionLayout>
+
+  <!-- Íconos -->
+  <SectionLayout background="alt" spacing="md">
+    <Container>
+      <h2 id="iconos" class="cat-h">Íconos <code>ui/Icon.astro · lib/icons.ts</code></h2>
+      <ul class="cat-icons">
+        {icons.map((name) => <li><Icon name={name} size={28} /><code>{name}</code></li>)}
+      </ul>
+    </Container>
+  </SectionLayout>
+
+  <!-- Secciones -->
+  <SectionLayout spacing="md">
+    <Container>
+      <h2 id="secciones" class="cat-h">Secciones <code>ui/SectionLayout · ui/PageHero · ui/HeroSection</code></h2>
+    </Container>
+  </SectionLayout>
+  {(['default', 'alt', 'dark'] as const).map((bg) => (
+    <SectionLayout background={bg} spacing="sm">
+      <Container>
+        <p class="cat-label">SectionLayout background="{bg}"</p>
+        <p>Texto de ejemplo dentro de un Container. <a href="#secciones">Un enlace</a>.</p>
+      </Container>
+    </SectionLayout>
+  ))}
+  <PageHero title="PageHero (default)" description="Encabezado simple para páginas interiores." />
+  <PageHero title="PageHero (dark)" description="Variante oscura." background="dark" />
+  <HeroSection>
+    <div class="cat-hero">
+      <p class="cat-label">HeroSection sin imagen (overlay)</p>
+      <h2>La Navaja del Barrio</h2>
+      <Button variant="primary" size="lg">Reserva tu hora</Button>
+    </div>
+  </HeroSection>
+
+  <!-- Módulos -->
+  <SectionLayout background="alt" spacing="md">
+    <Container>
+      <h2 id="modulos" class="cat-h">Módulos <code>registry.json · modules/</code></h2>
+      <p class="cat-note">
+        Se instalan en un proyecto con <code>node harness/scripts/add-module.mjs &lt;proyecto&gt; &lt;id&gt;</code>.
+        Aquí se muestran en modo <strong>preview</strong> (sin servidor).
+      </p>
+      <ul class="cat-modules">
+        {registry.items.map((item) => (
+          <li>
+            <strong>{item.title}</strong> <code>{item.name}</code>
+            <p>{item.description}</p>
+            <p class="cat-meta">Variantes: {item.meta.variants.join(', ')} · Modos: {item.meta.modes.join(', ')}</p>
+          </li>
+        ))}
+      </ul>
+    </Container>
+  </SectionLayout>
+
+  <Container><p class="cat-label cat-label--pad">booking · variant="split"</p></Container>
+  <BookingSection id="cat-booking-split" mode="preview" variant="split" services={sampleServices} hours={sampleHours} altHref="#modulos" />
+  <Container><p class="cat-label cat-label--pad">booking · variant="stacked" background="alt"</p></Container>
+  <BookingSection id="cat-booking-stacked" mode="preview" variant="stacked" background="alt" services={sampleServices.slice(0, 2)} title="Reserva tu hora" intro="Elige servicio, día y hora." />
+</BaseLayout>
+
+<style>
+  .cat-toc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-2) var(--spacing-6);
+    align-items: center;
+  }
+
+  .cat-toc a {
+    color: var(--color-brand);
+    font-weight: 600;
+  }
+
+  .cat-toc__theme {
+    margin-left: auto;
+  }
+
+  .cat-h {
+    font-family: var(--font-heading);
+    font-size: var(--text-h2);
+    margin: 0 0 var(--spacing-6);
+    scroll-margin-top: 5rem;
+  }
+
+  .cat-h code,
+  .cat-label,
+  .cat-meta {
+    font-size: var(--text-small);
+    font-weight: 400;
+    color: var(--color-ink-500);
+  }
+
+  .cat-sub {
+    font-size: var(--text-h4);
+    margin: var(--spacing-8) 0 var(--spacing-4);
+  }
+
+  .cat-swatches {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+    gap: var(--spacing-3);
+  }
+
+  .cat-swatches li {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-3);
+    font-size: var(--text-small);
+  }
+
+  .cat-swatch {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-line);
+    flex: none;
+  }
+
+  .cat-type p {
+    margin: 0 0 var(--spacing-2);
+    line-height: 1.2;
+  }
+
+  .cat-type code {
+    font-size: var(--text-small);
+    color: var(--color-ink-500);
+    margin-right: var(--spacing-3);
+  }
+
+  .cat-boxes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-4);
+  }
+
+  .cat-box {
+    width: 8rem;
+    height: 5rem;
+    display: grid;
+    place-items: center;
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    font-size: var(--text-small);
+  }
+
+  .cat-grid {
+    display: grid;
+    gap: var(--spacing-4);
+  }
+
+  .cat-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-3);
+  }
+
+  .cat-row > code {
+    width: 11rem;
+    font-size: var(--text-small);
+    color: var(--color-ink-500);
+  }
+
+  .cat-form {
+    display: grid;
+    gap: var(--spacing-4);
+  }
+
+  .cat-icons {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-6);
+  }
+
+  .cat-icons li {
+    display: grid;
+    justify-items: center;
+    gap: var(--spacing-2);
+    font-size: var(--text-small);
+  }
+
+  .cat-hero {
+    text-align: center;
+    color: var(--color-on-dark);
+    display: grid;
+    gap: var(--spacing-4);
+    justify-items: center;
+  }
+
+  .cat-hero h2 {
+    font-family: var(--font-heading);
+    font-size: var(--text-h1);
+    margin: 0;
+  }
+
+  .cat-modules {
+    list-style: none;
+    padding: 0;
+    margin: var(--spacing-6) 0 0;
+    display: grid;
+    gap: var(--spacing-4);
+  }
+
+  .cat-modules li {
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    padding: var(--spacing-4) var(--spacing-6);
+  }
+
+  .cat-modules p {
+    margin: var(--spacing-2) 0 0;
+  }
+
+  .cat-note {
+    color: var(--color-ink-700);
+  }
+
+  .cat-label--pad {
+    padding-top: var(--spacing-8);
+    margin: 0;
+  }
+</style>
