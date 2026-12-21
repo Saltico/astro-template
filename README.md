@@ -63,6 +63,14 @@ Then visit:
 └── .env.example
 ```
 
+## Catálogo de componentes y módulos
+
+- `npm run dev` → **`/catalogo`**: muestra los tokens, cada componente de `ui/` con sus variantes y cada módulo en modo preview. Sirve para revisar y corregir antes de publicar una versión de la plantilla. Es `noindex` y no entra al sitemap.
+- **Módulos** (`modules/<id>/` + `registry.json`, formato de registry de shadcn): funcionalidades opcionales que no van en todos los sitios. Hoy:
+  - `booking`: agenda online. Modo `live` con [booking-service](../booking-service) (Google Calendar; `PUBLIC_BOOKING_API_URL`, `PUBLIC_BOOKING_TENANT`) o modo `preview` sin servidor para demos. Variantes `split` y `stacked`.
+- El harness (`web-factory`) borra `/catalogo`, `modules/` y `registry.json` al clonar la plantilla, e instala solo los módulos que pide el spec con `harness/scripts/add-module.mjs`.
+- **Agregar un módulo:** crea `modules/<id>/` (Astro nativo, tokens de la plantilla, modo preview sin backend, sin `localhost`), regístralo en `registry.json` y muéstralo en `src/pages/catalogo.astro`.
+
 ## Environment Variables
 
 Copy `.env.example` to `.env`:

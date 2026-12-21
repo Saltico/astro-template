@@ -1,0 +1,230 @@
+---
+// Módulo booking: sección de agenda online.
+// Se instala con el harness (add-module.mjs booking) en src/components/booking/.
+//
+// Modos:
+//   - live: usa booking-service (Google Calendar). Requiere PUBLIC_BOOKING_API_URL y
+//     PUBLIC_BOOKING_TENANT. Si faltan, la sección NO se renderiza (nunca un hueco vacío).
+//   - preview: agenda de muestra en el navegador, sin servidor (demos, GitHub Pages).
+//     Usa `services` y `hours`; no guarda nada y lo dice.
+//   - auto (default): live si las variables existen, si no preview.
+// Variantes de diseño: split (texto a la izquierda, sticky) | stacked (centrado, ancho completo).
+// El tema del widget sale de los tokens de la plantilla (--color-*); se puede sobreescribir con --bw-*.
+
+export interface BookingService {
+  id?: string;
+  name: string;
+  durationMinutes?: number;
+  /** Solo si el cliente lo confirmó; en demos de prospección nunca se inventan precios. */
+  price?: string;
+}
+
+type Day = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun';
+
+export interface Props {
+  id?: string;
+  eyebrow?: string;
+  title?: string;
+  intro?: string;
+  /** Enlace alternativo (WhatsApp o teléfono) para quien prefiere no reservar online. */
+  altHref?: string;
+  altLabel?: string;
+  /** Texto del enlace alternativo, ej. 'Escríbenos por WhatsApp'. */
+  altLinkText?: string;
+  mode?: 'auto' | 'live' | 'preview';
+  variant?: 'split' | 'stacked';
+  background?: 'default' | 'alt';
+  /** Servicios para el modo preview (en live vienen de booking-service). */
+  services?: BookingService[];
+  /** Horario para el modo preview, ej. { mon: [['10:00','19:00']], sun: [] }. */
+  hours?: Partial<Record<Day, [string, string][]>>;
+}
+
+const {
+  id = 'reservar',
+  eyebrow = 'Reserva online',
+  title = 'Agenda tu hora en un minuto',
+  intro = 'Elige el servicio, el día y la hora que te acomoden.',
+  altHref,
+  altLabel = '¿Prefieres no reservar online?',
+  altLinkText = 'Escríbenos',
+  mode = 'auto',
+  variant = 'split',
+  background = 'default',
+  services = [],
+  hours,
+} = Astro.props;
+
+const apiUrl = String(import.meta.env.PUBLIC_BOOKING_API_URL ?? '').replace(/\/$/, '');
+const tenant = String(import.meta.env.PUBLIC_BOOKING_TENANT ?? '');
+const hasLive = Boolean(apiUrl && tenant);
+const resolved = mode === 'auto' ? (hasLive ? 'live' : 'preview') : mode;
+const render = resolved === 'live' ? hasLive : services.length > 0;
+
+const slug = (s: string) =>
+  s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const previewConfig =
+  resolved === 'preview'
+    ? JSON.stringify({
+        services: services.map((s, i) => ({ id: s.id ?? (slug(s.name) || `svc-${i}`), name: s.name, durationMinutes: s.durationMinutes ?? 30, price: s.price })),
+        hours,
+      })
+    : undefined;
+const titleId = `${id}-title`;
+---
+
+{
+  render && (
+    <section
+      class:list={['booking', `booking--${variant}`, `booking--bg-${background}`]}
+      id={id}
+      aria-labelledby={titleId}
+      data-booking-mode={resolved}
+    >
+      <div class="booking__inner">
+        <header class="booking__head">
+          {eyebrow && <p class="booking__eyebrow">{eyebrow}</p>}
+          <h2 id={titleId} class="booking__title">{title}</h2>
+          {intro && <p class="booking__intro">{intro}</p>}
+          {
+            altHref && (
+              <p class="booking__alt">
+                {altLabel}{' '}<a href={altHref} rel="noopener">{altLinkText}</a>
+              </p>
+            )
+          }
+        </header>
+        <div class="booking__body">
+          {
+            resolved === 'preview' && (
+              <p class="booking__demo" role="note">
+                Agenda de demostración: puedes probarla, pero no se guarda ninguna reserva.
+              </p>
+            )
+          }
+          <div
+            class="booking__widget"
+            data-booking-widget
+            data-mode={resolved === 'preview' ? 'preview' : undefined}
+            data-preview={previewConfig}
+            data-api={resolved === 'live' ? apiUrl : undefined}
+            data-tenant={resolved === 'live' ? tenant : undefined}
+          >
+            <noscript>Para reservar online activa JavaScript{altHref ? ', o escríbenos.' : '.'}</noscript>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+<script>
+  import './booking-widget.js';
+</script>
+
+<style>
+  .booking {
+    --_pad: clamp(var(--spacing-12), 8vw, var(--spacing-24));
+    padding-block: var(--_pad);
+    padding-inline: var(--spacing-6);
+    background: var(--color-surface);
+    border-top: 1px solid var(--color-line);
+    scroll-margin-top: 4.5rem;
+  }
+
+  .booking--bg-alt {
+    background: var(--color-surface-alt);
+  }
+
+  .booking__inner {
+    max-width: 72rem;
+    margin-inline: auto;
+    display: grid;
+    gap: var(--spacing-8);
+  }
+
+  .booking__eyebrow {
+    font-size: var(--text-small);
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-brand);
+    margin: 0 0 var(--spacing-2);
+  }
+
+  .booking__title {
+    font-family: var(--font-heading);
+    font-size: var(--text-h2);
+    line-height: 1.15;
+    margin: 0 0 var(--spacing-4);
+    color: var(--color-ink);
+    text-wrap: balance;
+  }
+
+  .booking__intro {
+    color: var(--color-ink-700);
+    font-size: var(--text-lead);
+    margin: 0 0 var(--spacing-4);
+    max-width: 38ch;
+  }
+
+  .booking__alt {
+    font-size: var(--text-small);
+    color: var(--color-ink-700);
+    margin: 0;
+  }
+
+  .booking__alt a {
+    color: var(--color-brand);
+    font-weight: 600;
+  }
+
+  .booking__demo {
+    font-size: var(--text-small);
+    color: var(--color-ink-700);
+    background: var(--color-brand-050);
+    border-radius: var(--radius-sm);
+    padding: var(--spacing-2) var(--spacing-4);
+    margin: 0 0 var(--spacing-6);
+  }
+
+  .booking__body {
+    min-width: 0; /* la tira de días no ensancha la columna del grid */
+  }
+
+  .booking__widget {
+    --bw-accent: var(--color-brand);
+    --bw-accent-ink: var(--color-on-brand);
+    --bw-ink: var(--color-ink);
+    --bw-muted: var(--color-ink-700);
+    --bw-surface: var(--color-surface);
+    --bw-line: var(--color-line);
+    --bw-radius: var(--radius-card);
+    min-height: 12rem;
+  }
+
+  @media (min-width: 64rem) {
+    .booking--split .booking__inner {
+      grid-template-columns: minmax(16rem, 1fr) 2fr;
+      gap: var(--spacing-16);
+      align-items: start;
+    }
+
+    .booking--split .booking__head {
+      position: sticky;
+      top: 6rem;
+    }
+  }
+
+  .booking--stacked .booking__head {
+    text-align: center;
+    justify-items: center;
+    display: grid;
+  }
+
+  .booking--stacked .booking__body {
+    max-width: 52rem;
+    width: 100%;
+    margin-inline: auto;
+  }
+</style>

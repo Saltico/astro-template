@@ -69,7 +69,7 @@ export default defineConfig({
     },
     sitemap({
       filter: (page) =>
-        !['/thank-you', '/404', '/500', '/legal', '/privacy', '/cookies', '/keystatic']
+        !['/thank-you', '/404', '/500', '/legal', '/privacy', '/cookies', '/keystatic', '/catalogo']
           .some((p) => page.includes(p)),
     }),
     // Keystatic integration — only when ASTRO_ENABLE_KEYSTATIC=true
